@@ -1,4 +1,4 @@
-// Made with Amplify Shader Editor v1.9.9.8
+// Made with Amplify Shader Editor v1.9.9.15
 // Available at the Unity Asset Store - http://u3d.as/y3X 
 Shader "Naelstrof/DecalProjectorAlphaBlend"
 {
@@ -34,10 +34,12 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 		{
 			Name "Unlit"
 			Tags { "LightMode"="ForwardBase" }
-			CGPROGRAM
+			Conservative False
+
+			HLSLPROGRAM
 
 			#define ASE_ABSOLUTE_VERTEX_POS 1
-			#define ASE_VERSION 19908
+			#define ASE_VERSION 19915
 
 
 			#pragma vertex vert
@@ -45,7 +47,7 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 			#include "UnityCG.cginc"
 			#define ASE_NEEDS_TEXTURE_COORDINATES1
 			#define ASE_NEEDS_VERT_POSITION
-			#pragma multi_compile_local __ _BACKFACECULLING_ON
+			#pragma multi_compile_local _ _BACKFACECULLING_ON
 
 
 			struct appdata
@@ -69,7 +71,7 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 			uniform sampler2D _MainTex;
 
 			
-			v2f vert ( appdata v )
+			v2f vert(appdata v )
 			{
 				v2f o;
 				float2 texCoord10_g1 = v.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
@@ -85,10 +87,15 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 				
 				float3 objectToClipDir39_g1 = normalize( mul( UNITY_MATRIX_VP, mul( unity_ObjectToWorld, float4( v.ase_normal, 0.0 ) ) ).xyz );
 				float dotResult9_g1 = dot( objectToClipDir39_g1 , float3( 0, 0, 1 ) );
+				float staticSwitch42_g1 = ( float )0;
 				#ifdef UNITY_UV_STARTS_AT_TOP
-				float staticSwitch42_g1 = dotResult9_g1;
+				{
+					staticSwitch42_g1 = dotResult9_g1;
+				}
 				#else
-				float staticSwitch42_g1 = -dotResult9_g1;
+				{
+					staticSwitch42_g1 = -dotResult9_g1;
+				}
 				#endif
 				float smoothstepResult1_g2 = smoothstep( -0.1 , 0.1 , staticSwitch42_g1);
 				float vertexToFrag18_g1 = smoothstepResult1_g2;
@@ -99,12 +106,12 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				o.ase_texcoord1.w = 0;
-				float3 vertexValue = float3(0, 0, 0);
+				float3 vertexValue = float3(0.0, 0.0, 0.0);
 				#if ASE_ABSOLUTE_VERTEX_POS
-				vertexValue = v.vertex.xyz;
+					vertexValue = v.vertex.xyz;
 				#endif
 				vertexValue = ( ( appendResult26_g1 * float3( 2,-2,1 ) ) + float3( -1,1,0 ) );
-				o.vertex = float4(vertexValue.xyz,1);
+				o.vertex = float4(vertexValue.xyz, 1.0);
 
 #ifdef ASE_NEEDS_FRAG_WORLD_POSITION
 				o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
@@ -112,9 +119,8 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 				return o;
 			}
 			
-			fixed4 frag (v2f i ) : SV_Target
+			float4 frag(v2f i ) : SV_Target
 			{
-				fixed4 finalColor;
 #ifdef ASE_NEEDS_FRAG_WORLD_POSITION
 				float3 WorldPosition = i.worldPos;
 #endif
@@ -135,35 +141,35 @@ Shader "Naelstrof/DecalProjectorAlphaBlend"
 				#endif
 				
 				
-				finalColor = ( appendResult113 * saturate( tex2Dlod( _MainTex, float4( staticSwitch16_g1, 0, 0.0) ) ) );
+				float4 finalColor = ( appendResult113 * saturate( tex2Dlod( _MainTex, float4( staticSwitch16_g1, 0, 0.0) ) ) );
 				return finalColor;
 			}
-			ENDCG
+
+			ENDHLSL
 		}
 	}
 	CustomEditor "AmplifyShaderEditor.MaterialInspector"
 	
 	Fallback Off
-}
-/*ASEBEGIN
-Version=19908
-Node;AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;108;368,-128;Inherit;True;Property;_MainTex;MainTex;2;0;Create;True;0;0;0;False;0;False;0000000000000000f000000000000000;None;False;white;Auto;Texture2D;False;-1;0;2;SAMPLER2D;0;SAMPLERSTATE;1
-Node;AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;112;640,-128;Inherit;False;ProjectDecal;0;;1;66b18916e8faf2e499cabbb30e9dd724;0;1;34;SAMPLER2D;0;False;3;FLOAT;43;COLOR;0;FLOAT3;32
-Node;AmplifyShaderEditor.ColorNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;109;448,-400;Inherit;False;Property;_Color;Color;3;1;[HDR];Create;True;0;0;0;False;0;False;1,1,1,1;1,1,1,1;True;True;0;6;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT3;5
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;114;736,-272;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;113;928,-416;Inherit;False;FLOAT4;4;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;3;FLOAT;0;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;110;1136,-208;Inherit;False;2;2;0;FLOAT4;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null;42;1296,-144;Float;False;True;-1;2;AmplifyShaderEditor.MaterialInspector;100;12;Naelstrof/DecalProjectorAlphaBlend;928f6a5fbd2e6444ea9bb91fa46f1aa9;True;Unlit;0;0;Unlit;2;False;True;2;5;False;;10;False;;3;1;False;;10;False;;True;0;False;;0;False;;False;False;False;False;False;False;False;False;False;True;0;False;;True;True;2;False;;False;True;True;True;True;True;0;False;;False;False;False;False;False;False;False;True;False;255;False;;255;False;;255;False;;7;False;;1;False;;1;False;;1;False;;7;False;;1;False;;1;False;;1;False;;False;True;2;False;;True;7;False;;True;False;0;False;;0;False;;True;1;False;;True;1;RenderType=Opaque=RenderType;True;2;False;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;1;LightMode=ForwardBase;False;False;0;;0;0;Standard;1;Vertex Position;0;0;0;1;True;False;;False;0
-WireConnection;112;34;108;0
-WireConnection;114;0;109;4
-WireConnection;114;1;112;43
-WireConnection;113;0;109;1
-WireConnection;113;1;109;2
-WireConnection;113;2;109;3
-WireConnection;113;3;114;0
-WireConnection;110;0;113;0
-WireConnection;110;1;112;0
-WireConnection;42;0;110;0
-WireConnection;42;1;112;32
+}/*ASEBEGIN
+Version=19915
+{"type":"AmplifyShaderEditor.TexturePropertyNode, AmplifyShaderEditor","id":108,"pos":[368,-128],"params":["Inherit","True","Property","_MainTex","MainTex","2","0","Create","True","0","0","0","False","0","False","","None","None","False","white","Auto","Texture2D","False","-1","0","2","SAMPLER2D","0","SAMPLERSTATE","1"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":112,"pos":[640,-128],"params":["Inherit","False","ProjectDecal","0","","1","66b18916e8faf2e499cabbb30e9dd724","0","1","34","SAMPLER2D","0","False","3","FLOAT","43","COLOR","0","FLOAT3","32"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":109,"pos":[448,-400],"params":["Inherit","False","Property","_Color","Color","3","1","[HDR]","Create","True","0","0","0","False","0","False","Object","-1","","1,1,1,1","1,1,1,1","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":114,"pos":[736,-272],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":113,"pos":[928,-416],"params":["Inherit","False","FLOAT4","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT4","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":110,"pos":[1136,-208],"params":["Inherit","False","2","2","0","FLOAT4","0,0,0,0","False","1","COLOR","0,0,0,0","False","1","FLOAT4","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":42,"pos":[1296,-144],"params":["Float","False","True","-1","2","AmplifyShaderEditor.MaterialInspector","100","12","Naelstrof/DecalProjectorAlphaBlend","928f6a5fbd2e6444ea9bb91fa46f1aa9","True","Unlit","0","0","Unlit","2","False","True","2","5","False","","10","False","","3","1","False","","10","False","","True","0","False","","0","False","","False","False","False","False","False","False","False","False","False","True","0","False","","True","True","2","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","255","False","","255","False","","255","False","","7","False","","1","False","","1","False","","1","False","","7","False","","1","False","","1","False","","1","False","","False","True","2","False","","True","7","False","","True","False","0","False","","0","False","","True","1","False","","True","1","RenderType=Opaque=RenderType","True","2","False","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=ForwardBase","False","False","0","True","0","False","","","0","0","Standard","1","Vertex Position","0","0","0","1","Unlit","True","False","","False","0"]}
+{"wire":[112,34,108,0]}
+{"wire":[114,0,109,4]}
+{"wire":[114,1,112,43]}
+{"wire":[113,0,109,1]}
+{"wire":[113,1,109,2]}
+{"wire":[113,2,109,3]}
+{"wire":[113,3,114,0]}
+{"wire":[110,0,113,0]}
+{"wire":[110,1,112,0]}
+{"wire":[42,0,110,0]}
+{"wire":[42,1,112,32]}
 ASEEND*/
-//CHKSM=2A78AB49D52D819024652BDF2A25E1B7A1F95A44
+//CHKSM=577290330316F1F84E2F57354819FA595CFEECDB
