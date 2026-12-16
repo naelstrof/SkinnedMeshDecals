@@ -61,6 +61,10 @@ public class DecalableCollider : MonoBehaviour {
         public IEnumerator<Renderer> GetEnumerator() {
             return renderers.GetEnumerator();
         }
+        
+        internal List<Renderer>.Enumerator GetUnboxedEnumerator() {
+            return renderers.GetEnumerator();
+        }
 
         IEnumerator IEnumerable.GetEnumerator() {
             return GetEnumerator();
@@ -153,9 +157,11 @@ public class DecalableCollider : MonoBehaviour {
         }
     }
 
-    public void QueueDecal(DecalProjector projector, DecalProjection projection, DecalSettings? decalSettings = null, PaintDecal.QueueType queueType = PaintDecal.QueueType.Deferred) {
-        foreach (var decalableRenderer in renderers) {
-            PaintDecal.QueueDecal(decalableRenderer, projector, projection, decalSettings, queueType);
+    public void QueueDecal(DecalProjector projector, DecalProjection projection, DecalSettings? decalSettings = null,
+        PaintDecal.QueueType queueType = PaintDecal.QueueType.Deferred) {
+        using var iterator = renderers.GetUnboxedEnumerator();
+        while (iterator.MoveNext()) {
+            PaintDecal.QueueDecal(iterator.Current, projector, projection, decalSettings, queueType);
         }
     }
 
